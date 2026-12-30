@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1218" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ตรวจก่อนปิด" />
+  <meta name="description" content="เว็บแอป PWA แบบออฟไลน์ 100% สำหรับตรวจทานความเรียบร้อยก่อนปิดโกดัง/ร้านค้า และก่อนขึ้นนอนที่บ้าน" />
+
+  <title>ตรวจก่อนปิด — Checklist ประจำวัน</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand">
+        <img src="./icon.svg" alt="" class="brand-icon" width="32" height="32" />
+        <div class="brand-text">
+          <h1 class="brand-title">ตรวจก่อนปิด</h1>
+          <p class="brand-date" id="live-date-label">กำลังโหลด...</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="conn-pill" id="conn-status" title="สถานะเครือข่าย">ออฟไลน์พร้อมใช้</span>
+        <button
+          type="button"
+          class="icon-btn"
+          id="btn-theme-toggle"
+          aria-label="สลับโหมดสีกลางวัน/กลางคืน"
+          title="สลับโหมดสี"
+        >
+          <span id="theme-icon" aria-hidden="true">☀️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+      <!-- Profile Switcher (Warehouse / Home Night / Home Morning) -->
+      <section class="profile-switcher" aria-label="เลือกสถานที่ตรวจ">
+        <button type="button" class="profile-card is-active" data-location="warehouse" id="tab-warehouse">
+          <div class="profile-card-top">
+            <span class="profile-emoji" aria-hidden="true">🏭</span>
+            <span class="profile-status-dot" id="dot-warehouse"></span>
+          </div>
+          <div class="profile-name">โกดัง / ร้านค้า</div>
+          <div class="profile-status-text" id="status-warehouse">ยังไม่เริ่ม</div>
+          <div class="profile-meta" id="meta-warehouse"></div>
+        </button>
+
+        <button type="button" class="profile-card" data-location="home_night" id="tab-home_night">
+          <div class="profile-card-top">
+            <span class="profile-emoji" aria-hidden="true">🌙</span>
+            <span class="profile-status-dot" id="dot-home_night"></span>
+          </div>
+          <div class="profile-name">บ้าน · ก่อนนอน</div>
+          <div class="profile-status-text" id="status-home_night">ยังไม่เริ่ม</div>
+          <div class="profile-meta" id="meta-home_night"></div>
+        </button>
+
+        <button type="button" class="profile-card" data-location="home_morning" id="tab-home_morning">
+          <div class="profile-card-top">
+            <span class="profile-emoji" aria-hidden="true">☀️</span>
+            <span class="profile-status-dot" id="dot-home_morning"></span>
+          </div>
+          <div class="profile-name">บ้าน · ก่อนออก</div>
+          <div class="profile-status-text" id="status-home_morning">ยังไม่เริ่ม</div>
+          <div class="profile-meta" id="meta-home_morning"></div>
+        </button>
+      </section>
+
+      <!-- Load / Runtime Error Banner -->
+      <div class="alert-banner alert-danger" id="error-banner" hidden>
+        <div class="alert-content" id="error-banner-text"></div>
+      </div>
+
+      <!-- Read-Only Previous Session Banner -->
+      <section class="readonly-banner" id="readonly-banner" hidden>
+        <div class="readonly-info">
+          <div class="readonly-title">📜 กำลังดูรอบก่อนหน้า (อ่านอย่างเดียว)</div>
+          <div class="readonly-sub" id="readonly-subtitle"></div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-back-current">
+          กลับไปรอบปัจจุบัน
+        </button>
+      </section>
+
+      <!-- Session Overview & Controls -->
+      <section class="session-panel" id="session-panel">
+        <!-- Populated by app.js -->
+      </section>
+
+      <!-- Zone Jump & Filter Bar (hidden when idle or empty) -->
+      <section class="nav-strip" id="nav-strip" hidden>
+        <div class="filter-row" role="tablist" aria-label="กรองรายการ">
+          <button type="button" class="filter-chip is-active" data-filter="all">ทั้งหมด</button>
+          <button type="button" class="filter-chip" data-filter="pending">ยังไม่ตรวจ</button>
+          <button type="button" class="filter-chip" data-filter="flagged">ติดธง</button>
+        </div>
+        <div class="zone-jump-row" id="zone-jump-row" aria-label="ข้ามไปยังโซน"></div>
+      </section>
+
+      <!-- Checklist Container -->
+      <section class="checklist-container" id="checklist-container">
+        <!-- Populated by app.js -->
+      </section>
+
+      <!-- Closing Summary Section -->
+      <section class="summary-section" id="summary-section" hidden>
+        <!-- Populated by app.js -->
+      </section>
+
+      <!-- Footer with App Version & Storage Info -->
+      <footer class="app-footer">
+        <div class="footer-left" id="storage-info">ข้อมูลเก็บในเครื่อง (IndexedDB)</div>
+        <div class="footer-right" id="app-version-label">v1.1.0 • cache v2</div>
+      </footer>
+    </main>
+
+    <!-- Sticky Bottom Action Bar (mobile one-hand reach) -->
+    <div class="sticky-bar" id="sticky-bar" hidden>
+      <div class="sticky-progress">
+        <div class="sticky-progress-text">
+          <strong id="sticky-count">0/0 จุด</strong>
+          <span id="sticky-flag-badge" class="sticky-flag" hidden></span>
+        </div>
+        <div class="mini-progress-track">
+          <div class="mini-progress-fill" id="sticky-progress-fill"></div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary sticky-cta" id="btn-jump-summary">
+        สรุปปิดรอบ
+      </button>
+    </div>
+  </div>
+
+  <!-- Hidden reusable file input for camera capture -->
+  <input
+    type="file"
+    id="camera-input"
+    accept="image/*"
+    capture="environment"
+    hidden
+  />
+
+  <!-- Modal: Start New Round (Hold to confirm) -->
+  <div class="modal-backdrop" id="modal-new-session" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-new-title">
+      <h2 class="modal-title" id="modal-new-title">เริ่มรอบตรวจใหม่?</h2>
+      <p class="modal-body" id="modal-new-body"></p>
+      <div class="modal-callout">
+        • รอบปัจจุบันจะถูกย้ายไปเป็น <strong>รอบก่อนหน้า (previous_session)</strong> แบบอ่านอย่างเดียว<br />
+        • รูปภาพของรอบก่อนหน้าเดิมที่ไม่ได้ใช้แล้วจะถูก <strong>ลบทิ้งถาวร</strong> เพื่อประหยัดพื้นที่มือถือ
+      </div>
+      <div class="modal-actions-stack">
+        <button type="button" class="btn btn-hold-danger hold-btn" id="btn-confirm-new-session" data-hold-ms="800">
+          <span class="hold-fill"></span>
+          <span class="hold-label">กดค้าง 0.8 วิ เพื่อเริ่มรอบใหม่</span>
+        </button>
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-new-session">
+          ยกเลิก
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Unlock Closed Session -->
+  <div class="modal-backdrop" id="modal-unlock" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-unlock-title">
+      <h2 class="modal-title" id="modal-unlock-title">ปลดล็อกเพื่อแก้ไข?</h2>
+      <p class="modal-body" id="modal-unlock-body">
+        รอบนี้ปิดและล็อกผลแล้ว หากปลดล็อก ระบบจะเปิดให้แก้ไขรายการและบันทึกเวลาที่ปิดรอบใหม่เมื่อคุณปิดอีกครั้ง
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-unlock">
+          ยกเลิก
+        </button>
+        <button type="button" class="btn btn-warning" id="btn-confirm-unlock">
+          ปลดล็อกรอบนี้
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Force Close Warning (pending / flagged items remain) -->
+  <div class="modal-backdrop" id="modal-force-close" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-force-title">
+      <h2 class="modal-title" id="modal-force-title">ยังมีจุดที่ตรวจไม่ครบ</h2>
+      <p class="modal-body" id="modal-force-body"></p>
+      <div class="modal-callout modal-callout-warn">
+        แนะนำให้ย้อนกลับไปตรวจสอบจุดที่ค้างและจุดที่ติดธงให้ครบก่อนปิดรอบ หากไม่สะดวกจริง ๆ สามารถกดยืนยันปิดรอบแบบมีรายการค้างได้
+      </div>
+      <div class="modal-actions-stack">
+        <button type="button" class="btn btn-primary" id="btn-force-go-back">
+          กลับไปดูจุดที่ค้าง
+        </button>
+        <button type="button" class="btn btn-danger-outline" id="btn-confirm-force-close">
+          ยืนยันปิดรอบทั้งที่ยังมีค้าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Uncheck Hold Item Confirmation -->
+  <div class="modal-backdrop" id="modal-uncheck-hold" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-uncheck-title">
+      <h2 class="modal-title" id="modal-uncheck-title">ยกเลิกการยืนยันจุดเสี่ยงสูง?</h2>
+      <p class="modal-body" id="modal-uncheck-body"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-uncheck-hold">
+          คงไว้เหมือนเดิม
+        </button>
+        <button type="button" class="btn btn-warning" id="btn-confirm-uncheck-hold">
+          ยกเลิกติ๊ก
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Photo Lightbox Viewer -->
+  <div class="modal-backdrop modal-lightbox" id="modal-photo" hidden>
+    <div class="lightbox-card" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+      <div class="lightbox-header">
+        <div>
+          <h2 class="lightbox-title" id="lightbox-title">รูปภาพยืนยัน</h2>
+          <div class="lightbox-meta" id="lightbox-meta"></div>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-photo" aria-label="ปิดรูปภาพ">✕</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" alt="รูปภาพยืนยันจุดตรวจ" />
+      </div>
+      <div class="lightbox-actions" id="lightbox-actions">
+        <button type="button" class="btn btn-photo" id="btn-lightbox-retake">📷 ถ่ายใหม่</button>
+        <button type="button" class="btn btn-danger-outline" id="btn-lightbox-delete">ลบรูป</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
